@@ -1,0 +1,38 @@
+{
+  "name": "@chriscdn/async-profiler",
+  "version": "1.0.0",
+  "author": "Christopher Meyer <chris@schwiiz.org>",
+  "description": "",
+  "license": "MIT",
+  "type": "module",
+  "types": "./lib/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.mts",
+      "import": "./lib/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "watch": "tsdown --watch",
+    "test": "tsx --watch ./src/test.ts"
+  },
+  "dependencies": {
+    "@chriscdn/with-context": "github:chriscdn/with-context"
+  },
+  "devDependencies": {
+    "@tsconfig/strictest": "^2.0.8",
+    "@types/node": "^26.2.0",
+    "tsdown": "^0.22.14",
+    "tsx": "^4.23.11",
+    "typescript": "^7.0.2"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.17.0",
+      "onFail": "download"
+    }
+  },
+  "keywords": []
+}
