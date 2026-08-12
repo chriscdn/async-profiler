@@ -208,8 +208,8 @@ importers:
   .:
     dependencies:
       '@chriscdn/with-context':
-        specifier: github:chriscdn/with-context
-        version: https://codeload.github.com/chriscdn/with-context/tar.gz/23f19764af7eb660839037e83d0734c3a1b20c36
+        specifier: github:chriscdn/with-context#v0.0.3
+        version: https://codeload.github.com/chriscdn/with-context/tar.gz/7adb018cc4e46c69364ddb899c6a1d2e56785277
     devDependencies:
       '@tsconfig/strictest':
         specifier: ^2.0.8
@@ -219,10 +219,10 @@ importers:
         version: 26.2.0
       tsdown:
         specifier: ^0.22.14
-        version: 0.22.14(@volar/typescript@2.4.28(typescript@7.0.2))(tsx@4.23.11)(typescript@7.0.2)(vue-tsc@3.3.9(typescript@7.0.2))
+        version: 0.22.14(@volar/typescript@2.4.28(typescript@7.0.2))(tsx@4.23.12)(typescript@7.0.2)(vue-tsc@3.3.9(typescript@7.0.2))
       tsx:
-        specifier: ^4.23.11
-        version: 4.23.11
+        specifier: ^4.23.12
+        version: 4.23.12
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -246,9 +246,9 @@ packages:
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
 
-  '@chriscdn/with-context@https://codeload.github.com/chriscdn/with-context/tar.gz/23f19764af7eb660839037e83d0734c3a1b20c36':
-    resolution: {gitHosted: true, tarball: https://codeload.github.com/chriscdn/with-context/tar.gz/23f19764af7eb660839037e83d0734c3a1b20c36}
-    version: 0.0.2
+  '@chriscdn/with-context@https://codeload.github.com/chriscdn/with-context/tar.gz/7adb018cc4e46c69364ddb899c6a1d2e56785277':
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/chriscdn/with-context/tar.gz/7adb018cc4e46c69364ddb899c6a1d2e56785277}
+    version: 0.0.3
     engines: {node: '>=18.0.0'}
 
   '@esbuild/aix-ppc64@0.28.2':
@@ -951,8 +951,8 @@ packages:
       unrun:
         optional: true
 
-  tsx@4.23.11:
-    resolution: {integrity: sha512-Ry2oTEUnhBdeEdWIztY8kf3/nBGnPnjMLVGL0YfdRXMORuPER5NlKmayqxtxRxwB1xBN+RivRaJfe7PM1rtiyw==}
+  tsx@4.23.12:
+    resolution: {integrity: sha512-FDf4L4sYzKtzWYhU/Xm0AQFdTjdIxNo9ElTf2mxXM6k8YMHXzYUe4yODVaXP4V9uMFbVg8c0qyBccK2OOxb45Q==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -1008,7 +1008,7 @@ snapshots:
       '@babel/helper-validator-identifier': 7.29.7
     optional: true
 
-  '@chriscdn/with-context@https://codeload.github.com/chriscdn/with-context/tar.gz/23f19764af7eb660839037e83d0734c3a1b20c36': {}
+  '@chriscdn/with-context@https://codeload.github.com/chriscdn/with-context/tar.gz/7adb018cc4e46c69364ddb899c6a1d2e56785277': {}
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
@@ -1449,7 +1449,7 @@ snapshots:
 
   tree-kill@1.2.2: {}
 
-  tsdown@0.22.14(@volar/typescript@2.4.28(typescript@7.0.2))(tsx@4.23.11)(typescript@7.0.2)(vue-tsc@3.3.9(typescript@7.0.2)):
+  tsdown@0.22.14(@volar/typescript@2.4.28(typescript@7.0.2))(tsx@4.23.12)(typescript@7.0.2)(vue-tsc@3.3.9(typescript@7.0.2)):
     dependencies:
       ansis: 4.3.1
       cac: 7.0.0
@@ -1467,7 +1467,7 @@ snapshots:
       unconfig-core: 7.5.0
       verkit: 0.3.2
     optionalDependencies:
-      tsx: 4.23.11
+      tsx: 4.23.12
       typescript: 7.0.2
     transitivePeerDependencies:
       - '@typescript/native-preview'
@@ -1475,7 +1475,7 @@ snapshots:
       - oxc-resolver
       - vue-tsc
 
-  tsx@4.23.11:
+  tsx@4.23.12:
     dependencies:
       esbuild: 0.28.2
     optionalDependencies:
