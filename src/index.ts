@@ -9,8 +9,10 @@ const Profile = <Args extends unknown[], Return>(
     onCompletion,
   }: { enabled: boolean; onCompletion?: (profile: ProfileContext) => void },
 ) => {
-  return async (...args: Args): Promise<Return> => {
-    if (enabled) {
+  if (enabled) {
+    return async (...args: Args): Promise<Return> => {
+      console.warn("@chriscdn/async-profiler enabled");
+
       const name = "root";
 
       const children: ProfileContext[] = [];
@@ -31,10 +33,10 @@ const Profile = <Args extends unknown[], Return>(
       onCompletion?.(profileContext);
 
       return data;
-    } else {
-      return await cb(...args);
-    }
-  };
+    };
+  } else {
+    return cb;
+  }
 };
 
 const ProfileAsync = <Args extends unknown[], Return>(
@@ -53,7 +55,7 @@ const ProfileAsync = <Args extends unknown[], Return>(
 
       const end = performance.now();
 
-      parentChildren?.push({
+      parentChildren.push({
         name,
         duration: end - start,
         start,
@@ -64,7 +66,7 @@ const ProfileAsync = <Args extends unknown[], Return>(
 
       return data;
     } else {
-      return await cb(...args);
+      return cb(...args);
     }
   };
 };
