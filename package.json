@@ -18,13 +18,14 @@
     "test": "tsx --watch ./src/test.ts"
   },
   "dependencies": {
+    "@chriscdn/to-number": "^2.1.1",
     "@chriscdn/with-context": "github:chriscdn/with-context#v0.0.3"
   },
   "devDependencies": {
     "@tsconfig/strictest": "^2.0.8",
-    "@types/node": "^26.2.0",
+    "@types/node": "^26.4.0",
     "tsdown": "^0.22.14",
-    "tsx": "^4.23.12",
+    "tsx": "^4.23.13",
     "typescript": "^7.0.2"
   },
   "devEngines": {

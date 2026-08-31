@@ -12,7 +12,7 @@ export default defineConfig({
   platform: "node",
   onSuccess: async () => {
     await fs.mkdir("./lib/html-template", { recursive: true });
-    await fs.link(
+    await fs.cp(
       "./src/html-template/index.html",
       "./lib/html-template/index.html",
     );

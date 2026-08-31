@@ -1,19 +1,26 @@
-import { GenerateHTML, Profile, ProfileAsync } from ".";
+import { GenerateHTML, ProfileRoot, ProfileAsync } from ".";
 
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const pause = ProfileAsync(
+  (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),
+  {
+    name: "pause",
+    meta: { description: "pause execution using setTimeout" },
+  },
+);
 
 const slowFunction = ProfileAsync(
   async (s: string) => {
     await pause(500);
     return s;
   },
-  { name: "slowFunction" },
+  {
+    name: "slowFunction",
+    meta: { description: "A function that takes a little extra time." },
+  },
 );
 
-// const slowFunctionR = ProfileAsync("slowfunctionR",);
-
-const topfunction = Profile(
-  async (arg: string) => {
+const topfunction = ProfileRoot(
+  async () => {
     await slowFunction("hello1");
     await slowFunction("hello2");
 

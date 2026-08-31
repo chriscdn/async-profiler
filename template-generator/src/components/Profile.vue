@@ -1,140 +1,3 @@
-<script setup lang="ts">
-import { computed, ref } from "vue";
-
-type ProfileContext = {
-  name: string;
-  duration: number;
-  start: number;
-  end: number;
-  children: ProfileContext[];
-  context: Record<string, unknown>;
-};
-
-type ProfileNode = ProfileContext & {
-  depth: number;
-  id: string;
-};
-
-const props = defineProps<{
-  profile: ProfileContext;
-}>();
-
-const expanded = ref(new Set<string>(["0"]));
-const selected = ref<ProfileNode | null>(null);
-
-const range = computed(() => ({
-  start: props.profile.start,
-  end: props.profile.end,
-  duration: props.profile.end - props.profile.start,
-}));
-
-const nodes = computed<ProfileNode[]>(() => {
-  const result: ProfileNode[] = [];
-
-  const visit = (
-    node: ProfileContext,
-    depth: number,
-    id: string,
-  ) => {
-    result.push({
-      ...node,
-      depth,
-      id,
-    });
-
-    if (!expanded.value.has(id)) {
-      return;
-    }
-
-    node.children.forEach((child, index) => {
-      visit(child, depth + 1, `${id}.${index}`);
-    });
-  };
-
-  visit(props.profile, 0, "0");
-
-  return result;
-});
-
-const hasChildren = (node: ProfileNode) =>
-  node.children.length > 0;
-
-const isExpanded = (node: ProfileNode) =>
-  expanded.value.has(node.id);
-
-const toggle = (node: ProfileNode) => {
-  const next = new Set(expanded.value);
-
-  if (next.has(node.id)) {
-    next.delete(node.id);
-  } else {
-    next.add(node.id);
-  }
-
-  expanded.value = next;
-};
-
-const select = (node: ProfileNode) => {
-  selected.value = node;
-};
-
-const left = (node: ProfileNode) => {
-  if (!range.value.duration) {
-    return 0;
-  }
-
-  return (
-    ((node.start - range.value.start) / range.value.duration) *
-    100
-  );
-};
-
-const width = (node: ProfileNode) => {
-  if (!range.value.duration) {
-    return 100;
-  }
-
-  return (
-    ((node.end - node.start) / range.value.duration) *
-    100
-  );
-};
-
-const formatDuration = (duration: number) => {
-  if (duration < 1) {
-    return `${duration.toFixed(3)} ms`;
-  }
-
-  if (duration < 10) {
-    return `${duration.toFixed(2)} ms`;
-  }
-
-  return `${duration.toFixed(1)} ms`;
-};
-
-const exclusiveDuration = (node: ProfileNode) => {
-  if (!node.children.length) {
-    return node.duration;
-  }
-
-  const children = [...node.children]
-    .sort((a, b) => a.start - b.start);
-
-  let coveredUntil = node.start;
-  let childDuration = 0;
-
-  for (const child of children) {
-    const start = Math.max(child.start, coveredUntil);
-    const end = Math.max(start, child.end);
-
-    childDuration += end - start;
-    coveredUntil = Math.max(coveredUntil, end);
-  }
-
-  return Math.max(0, node.duration - childDuration);
-};
-</script>
-
 <template>
   <div class="profile-viewer">
     <div class="profile-header">
@@ -200,10 +63,7 @@ const exclusiveDuration = (node: ProfileNode) => {
       </div>
     </div>
 
-    <div
-      v-if="selected"
-      class="profile-details"
-    >
+    <div v-if="selected" class="profile-details">
       <div class="details-header">
         <strong>{{ selected.name }}</strong>
         <span>{{ formatDuration(selected.duration) }}</span>
@@ -211,16 +71,16 @@ const exclusiveDuration = (node: ProfileNode) => {
 
       <dl>
         <dt>Start</dt>
-        <dd>{{ selected.start.toFixed(3) }} ms</dd>
+        <dd>{{ formatDuration(selected.start) }}</dd>
 
         <dt>End</dt>
-        <dd>{{ selected.end.toFixed(3) }} ms</dd>
+        <dd>{{ formatDuration(selected.end) }}</dd>
 
         <dt>Duration</dt>
         <dd>{{ formatDuration(selected.duration) }}</dd>
 
-        <dt>Exclusive</dt>
-        <dd>{{ formatDuration(exclusiveDuration(selected)) }}</dd>
+        <!-- <dt>Exclusive</dt>
+        <dd>{{ formatMS3(exclusiveDuration(selected)) }}</dd> -->
       </dl>
 
       <div v-if="Object.keys(selected.context).length">
@@ -231,6 +91,140 @@ const exclusiveDuration = (node: ProfileNode) => {
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { round } from "@chriscdn/to-number";
+
+type ProfileContext = {
+  name: string;
+  duration: number;
+  start: number;
+  end: number;
+  children: ProfileContext[];
+  context: Record<string, unknown>;
+};
+
+type ProfileNode = ProfileContext & {
+  depth: number;
+  id: string;
+};
+
+const props = defineProps<{
+  profile: ProfileContext;
+}>();
+
+/**
+ * A Set that contains the expanded items.
+ */
+const expanded = ref(new Set<string>(["0"]));
+
+/**
+ * The selected ProfileNode
+ */
+const selected = ref<ProfileNode | null>(null);
+
+/**
+ * Values are normalized such that start is zero, end & duration are the same.
+ */
+const range = computed(() => ({
+  start: props.profile.start,
+  end: props.profile.end,
+  duration: props.profile.end - props.profile.start,
+}));
+
+const nodes = computed<ProfileNode[]>(() => {
+  const result: ProfileNode[] = [];
+
+  const visit = (node: ProfileContext, depth: number, id: string) => {
+    result.push({
+      ...node,
+      depth,
+      id,
+    });
+
+    if (expanded.value.has(id)) {
+      node.children.forEach((child, index) => {
+        visit(child, depth + 1, `${id}.${index}`);
+      });
+    }
+  };
+
+  visit(props.profile, 0, "0");
+
+  return result;
+});
+
+const hasChildren = (node: ProfileNode) => node.children.length > 0;
+const isExpanded = (node: ProfileNode) => expanded.value.has(node.id);
+
+const toggle = (node: ProfileNode) => {
+  const next = new Set(expanded.value);
+
+  if (next.has(node.id)) {
+    next.delete(node.id);
+  } else {
+    next.add(node.id);
+  }
+
+  expanded.value = next;
+};
+
+const select = (node: ProfileNode) => (selected.value = node);
+
+/**
+ * The left offset of a node, in percent.
+ *
+ * @param node
+ */
+const left = (node: ProfileNode) => {
+  if (!range.value.duration) {
+    return 0;
+  }
+
+  return ((node.start - range.value.start) / range.value.duration) * 100;
+};
+
+/**
+ * The width of an node, in percent.
+ *
+ * @param node
+ */
+const width = (node: ProfileNode) => {
+  // if (!range.value.duration) {
+  //   return 100;
+  // }
+
+  return ((node.end - node.start) / range.value.duration) * 100;
+};
+
+// format a duration in ms into a human readible format
+const formatDuration = (duration: number) => {
+  return `${round(duration, { digits: 3 })} ms`;
+};
+
+// const exclusiveDuration = (node: ProfileNode) => {
+//   if (!node.children.length) {
+//     return node.duration;
+//   }
+
+//   const children = [...node.children].sort((a, b) => a.start - b.start);
+
+//   let coveredUntil = node.start;
+//   let childDuration = 0;
+
+//   for (const child of children) {
+//     const start = Math.max(child.start, coveredUntil);
+//     const end = Math.max(start, child.end);
+
+//     childDuration += end - start;
+//     coveredUntil = Math.max(coveredUntil, end);
+//   }
+
+//   return Math.max(0, node.duration - childDuration);
+// };
+</script>
 
 <style scoped>
 .profile-viewer {

@@ -1,6 +1,4 @@
 <template>
-  <header></header>
-
   <main>
     <Profile :profile="data" />
   </main>

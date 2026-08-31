@@ -11,6 +11,7 @@ export type ProfileContext = {
 
 const { withContext, inject, injectOrThrow } = createContext<{
   children: ProfileContext[];
+  rootStart: number;
 }>();
 
 export { withContext, inject, injectOrThrow };

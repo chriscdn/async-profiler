@@ -1,8 +1,10 @@
+import { isNumber } from "@chriscdn/to-number";
 import { withContext, inject, type ProfileContext } from "./profile-context";
 import fs from "fs/promises";
 import path from "path";
+import { JSONObject } from "./types";
 
-const Profile = <Args extends unknown[], Return>(
+const ProfileRoot = <Args extends unknown[], Return>(
   cb: (...args: Args) => Promise<Return>,
   {
     enabled,
@@ -18,14 +20,16 @@ const Profile = <Args extends unknown[], Return>(
       const children: ProfileContext[] = [];
 
       const start = performance.now();
-      const data = await withContext({ children }, () => cb(...args));
+      const data = await withContext({ children, rootStart: start }, () =>
+        cb(...args),
+      );
       const end = performance.now();
 
       const profileContext = {
         name,
         duration: end - start,
-        start,
-        end,
+        start: start - start, // 0
+        end: end - start,
         children,
         context: {},
       };
@@ -41,26 +45,31 @@ const Profile = <Args extends unknown[], Return>(
 
 const ProfileAsync = <Args extends unknown[], Return>(
   cb: (...args: Args) => Promise<Return>,
-  { name }: { name: string },
+  { name, meta }: { name: string; meta?: JSONObject },
 ) => {
   return async (...args: Args) => {
-    const parentChildren = inject()?.children;
+    const injectedValues = inject();
 
-    if (Array.isArray(parentChildren)) {
+    const parentChildren = injectedValues?.children;
+    const rootStart = injectedValues?.rootStart;
+
+    if (Array.isArray(parentChildren) && isNumber(rootStart)) {
       const children: ProfileContext[] = [];
 
-      const start = performance.now();
+      const start = performance.now() - rootStart;
 
-      const data = await withContext({ children }, () => cb(...args));
+      const data = await withContext({ children, rootStart }, () =>
+        cb(...args),
+      );
 
-      const end = performance.now();
+      const end = performance.now() - rootStart;
 
       parentChildren.push({
         name,
         duration: end - start,
         start,
         end,
-        context: { args },
+        context: { args, meta },
         children,
       });
 
@@ -88,7 +97,7 @@ const GenerateHTML = async (profile: ProfileContext, filePath: string) => {
 };
 
 export {
-  Profile,
+  ProfileRoot,
   ProfileAsync,
   GenerateHTML,
   // ProfilePromise
