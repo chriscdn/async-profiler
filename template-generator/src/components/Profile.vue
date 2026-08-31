@@ -1,92 +1,116 @@
 <template>
-  <div class="profile-viewer">
-    <div class="profile-header">
-      <div>
-        <strong>{{ profile.name }}</strong>
+  <div class="rounded border border-gray-300 p-2 font-mono text-xs space-y-2">
+    <div class="flex items-center justify-between">
+      <strong>{{ profile.name }}</strong>
+
+      <div class="flex space-x-2">
+        <input v-model="search" type="text" placeholder="Search" />
+
+        <button class="button" @click="expandAll">Expand all</button>
+
+        <button class="button" @click="collapseAll">Collapse all</button>
       </div>
 
-      <div class="profile-duration">
+      <div class="profile-time">
         {{ formatDuration(profile.duration) }}
       </div>
     </div>
 
-    <div class="profile-body">
-      <div class="profile-tree">
-        <div
-          v-for="node in nodes"
-          :key="node.id"
-          class="profile-row"
-          :class="{ selected: selected?.id === node.id }"
-          @click="select(node)"
-        >
-          <div
-            class="profile-name"
-            :style="{ paddingLeft: `${node.depth * 20 + 8}px` }"
-          >
-            <button
-              v-if="hasChildren(node)"
-              class="expand-button"
-              @click.stop="toggle(node)"
-            >
-              {{ isExpanded(node) ? "▼" : "▶" }}
-            </button>
+    <div class="overflow-x-auto">
+      <table class="w-full table-fixed">
+        <colgroup>
+          <col class="w-[calc(50%-3rem)]" />
+          <col class="w-24" />
+          <col />
+        </colgroup>
 
-            <span v-else class="expand-placeholder" />
-
-            <span class="name">
-              {{ node.name }}
-            </span>
-          </div>
-
-          <div class="profile-time">
-            {{ formatDuration(node.duration) }}
-          </div>
-        </div>
-      </div>
-
-      <div class="profile-timeline">
-        <div
-          v-for="node in nodes"
-          :key="node.id"
-          class="timeline-row"
-          :class="{ selected: selected?.id === node.id }"
-        >
-          <div
-            class="timeline-bar"
-            :style="{
-              left: `${left(node)}%`,
-              width: `${width(node)}%`,
+        <tbody>
+          <tr
+            v-for="node in nodes"
+            :key="node.id"
+            class="h-7.5 border-b border-gray-200"
+            :class="{
+              'bg-gray-200': selected?.id === node.id,
             }"
-            :title="`${node.name}: ${formatDuration(node.duration)}`"
-          />
-        </div>
-      </div>
+            @click="select(node)"
+          >
+            <td class="overflow-hidden">
+              <div
+                class="flex min-w-0 items-center gap-2"
+                :style="{
+                  paddingLeft: `${node.depth * 20 + 8}px`,
+                }"
+              >
+                <button
+                  v-if="hasChildren(node)"
+                  class="-mt-px shrink-0 cursor-pointer text-sm"
+                  @click.stop="toggle(node)"
+                >
+                  {{ isExpanded(node) ? "▼" : "▶" }}
+                </button>
+
+                <span
+                  class="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+                >
+                  {{ node.name }}
+                </span>
+
+                <div
+                  v-if="node.highlight"
+                  class="h-3 w-3 shrink-0 rounded-full bg-blue-400"
+                />
+              </div>
+            </td>
+
+            <td class="whitespace-nowrap pr-2 text-right opacity-75">
+              {{ formatDuration(node.duration) }}
+            </td>
+            <td class="w-4">
+              <!-- spacer -->
+            </td>
+            <td class="relative">
+              <div
+                class="absolute top-1.75 h-4 min-w-px rounded-[3px] bg-current opacity-70"
+                :style="{
+                  left: `${left(node)}%`,
+                  width: `${width(node)}%`,
+                }"
+                :title="`${node.name}: ${formatDuration(node.duration)}`"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
-    <div v-if="selected" class="profile-details">
-      <div class="details-header">
+    <div v-if="selected" class="space-y-4 border-t border-gray-300 p-3">
+      <div class="flex justify-between">
         <strong>{{ selected.name }}</strong>
-        <span>{{ formatDuration(selected.duration) }}</span>
+
+        <span class="profile-time">
+          {{ formatDuration(selected.duration) }}
+        </span>
       </div>
 
-      <dl>
-        <dt>Start</dt>
+      <dl class="grid grid-cols-[100px_1fr] gap-x-3 gap-y-1">
+        <dt class="opacity-60">Start</dt>
         <dd>{{ formatDuration(selected.start) }}</dd>
 
-        <dt>End</dt>
+        <dt class="opacity-60">End</dt>
         <dd>{{ formatDuration(selected.end) }}</dd>
 
-        <dt>Duration</dt>
+        <dt class="opacity-60">Duration</dt>
         <dd>{{ formatDuration(selected.duration) }}</dd>
-
-        <!-- <dt>Exclusive</dt>
-        <dd>{{ formatMS3(exclusiveDuration(selected)) }}</dd> -->
       </dl>
 
-      <div v-if="Object.keys(selected.context).length">
-        <strong>Context</strong>
+      <div v-if="Object.keys(selected.context).length" class="space-y-2">
+        <div>
+          <strong>Context</strong>
+        </div>
 
-        <pre>{{ JSON.stringify(selected.context, null, 2) }}</pre>
+        <pre class="overflow-auto rounded bg-gray-100 p-2">{{
+          JSON.stringify(selected.context, null, 2)
+        }}</pre>
       </div>
     </div>
   </div>
@@ -94,8 +118,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-
 import { round } from "@chriscdn/to-number";
+import { isString, isStringWithValue } from "@chriscdn/type-guards";
 
 type ProfileContext = {
   name: string;
@@ -109,7 +133,10 @@ type ProfileContext = {
 type ProfileNode = ProfileContext & {
   depth: number;
   id: string;
+  highlight: boolean;
 };
+
+const search = ref<string>();
 
 const props = defineProps<{
   profile: ProfileContext;
@@ -124,6 +151,14 @@ const expanded = ref(new Set<string>(["0"]));
  * The selected ProfileNode
  */
 const selected = ref<ProfileNode | null>(null);
+
+const expandAll = () => {
+  allIds.value.forEach((id) => expanded.value.add(id));
+};
+
+const collapseAll = () => {
+  allIds.value.forEach((id) => expanded.value.delete(id));
+};
 
 /**
  * Values are normalized such that start is zero, end & duration are the same.
@@ -142,6 +177,11 @@ const nodes = computed<ProfileNode[]>(() => {
       ...node,
       depth,
       id,
+      highlight: isStringWithValue(search.value)
+        ? JSON.stringify(node.context)
+            .toLowerCase()
+            .includes(search.value.toLowerCase().trim())
+        : false,
     });
 
     if (expanded.value.has(id)) {
@@ -156,7 +196,24 @@ const nodes = computed<ProfileNode[]>(() => {
   return result;
 });
 
+const allIds = computed(() => {
+  const result: Array<ProfileNode["id"]> = [];
+
+  const visit = (node: ProfileContext, id: string) => {
+    result.push(id);
+
+    node.children.forEach((child, index) => {
+      visit(child, `${id}.${index}`);
+    });
+  };
+
+  visit(props.profile, "0");
+
+  return result;
+});
+
 const hasChildren = (node: ProfileNode) => node.children.length > 0;
+
 const isExpanded = (node: ProfileNode) => expanded.value.has(node.id);
 
 const toggle = (node: ProfileNode) => {
@@ -171,12 +228,12 @@ const toggle = (node: ProfileNode) => {
   expanded.value = next;
 };
 
-const select = (node: ProfileNode) => (selected.value = node);
+const select = (node: ProfileNode) => {
+  selected.value = node;
+};
 
 /**
  * The left offset of a node, in percent.
- *
- * @param node
  */
 const left = (node: ProfileNode) => {
   if (!range.value.duration) {
@@ -187,15 +244,9 @@ const left = (node: ProfileNode) => {
 };
 
 /**
- * The width of an node, in percent.
- *
- * @param node
+ * The width of a node, in percent.
  */
 const width = (node: ProfileNode) => {
-  // if (!range.value.duration) {
-  //   return 100;
-  // }
-
   return ((node.end - node.start) / range.value.duration) * 100;
 };
 
@@ -203,165 +254,36 @@ const width = (node: ProfileNode) => {
 const formatDuration = (duration: number) => {
   return `${round(duration, { digits: 3 })} ms`;
 };
-
-// const exclusiveDuration = (node: ProfileNode) => {
-//   if (!node.children.length) {
-//     return node.duration;
-//   }
-
-//   const children = [...node.children].sort((a, b) => a.start - b.start);
-
-//   let coveredUntil = node.start;
-//   let childDuration = 0;
-
-//   for (const child of children) {
-//     const start = Math.max(child.start, coveredUntil);
-//     const end = Math.max(start, child.end);
-
-//     childDuration += end - start;
-//     coveredUntil = Math.max(coveredUntil, end);
-//   }
-
-//   return Math.max(0, node.duration - childDuration);
-// };
 </script>
 
 <style scoped>
-.profile-viewer {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  overflow: hidden;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 13px;
+@reference '../style.css';
+
+input[type="text"] {
+  @apply rounded border border-gray-500 px-4 py-2;
 }
 
-.profile-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 12px;
-  border-bottom: 1px solid #ddd;
-}
-
-.profile-duration {
-  opacity: 0.7;
-}
-
-.profile-body {
-  display: grid;
-  grid-template-columns: minmax(300px, 40%) 1fr;
-  overflow-x: auto;
-}
-
-.profile-tree,
-.profile-timeline {
-  min-width: 0;
-}
-
-.profile-tree {
-  border-right: 1px solid #ddd;
-}
-
-.profile-row,
-.timeline-row {
-  height: 30px;
-  box-sizing: border-box;
-  border-bottom: 1px solid #eee;
-}
-
-.profile-row {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-}
-
-.profile-row:hover,
-.profile-row.selected {
-  background: rgba(127, 127, 127, 0.08);
-}
-
-.profile-name {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-}
-
-.name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.expand-button {
-  width: 20px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  font-size: 9px;
-}
-
-.expand-placeholder {
-  display: inline-block;
-  width: 20px;
+button.button {
+  @apply inline-flex items-center justify-center rounded bg-gray-500 px-2.5 py-1.5 font-medium text-white active:scale-98;
 }
 
 .profile-time {
-  padding-right: 8px;
-  opacity: 0.65;
-  white-space: nowrap;
+  @apply whitespace-nowrap pr-2 opacity-75;
 }
 
-.profile-timeline {
-  position: relative;
+table {
+  border-collapse: collapse;
 }
 
-.timeline-row {
-  position: relative;
+td {
+  padding: 0;
 }
 
-.timeline-bar {
-  position: absolute;
-  top: 7px;
-  height: 16px;
-  min-width: 1px;
-  border-radius: 3px;
-  background: currentColor;
-  opacity: 0.7;
+tr {
+  @apply cursor-pointer;
 }
 
-.profile-details {
-  padding: 12px;
-  border-top: 1px solid #ddd;
-}
-
-.details-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-dl {
-  display: grid;
-  grid-template-columns: 100px 1fr;
-  gap: 4px 12px;
-  margin: 0 0 12px;
-}
-
-dt {
-  opacity: 0.6;
-}
-
-dd {
-  margin: 0;
-}
-
-pre {
-  margin: 8px 0 0;
-  padding: 8px;
-  overflow: auto;
-  border-radius: 4px;
-  background: rgba(127, 127, 127, 0.08);
+tr:hover {
+  @apply bg-gray-200;
 }
 </style>
