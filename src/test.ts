@@ -40,6 +40,6 @@ const topfunction = ProfileRoot(
   },
 );
 
-const profileContext = await topfunction("hello");
+const profileContext = await topfunction();
 
 console.log(JSON.stringify(profileContext, null, 2));
